@@ -1,11 +1,5 @@
-﻿// Tenant-scoped Mongoose model placeholder for the ops/transport module.
-import mongoose from 'mongoose';
+// Tenant-scoped Prisma model placeholder for the ops/transport/transport module.
+// Add the corresponding model to backend/prisma/schema.prisma and export prisma.<modelName> here.
+import { prisma } from '../../../config/db.js';
 
-const TransportSchema = new mongoose.Schema(
-  {
-    tenantId: { type: mongoose.Schema.Types.ObjectId, ref: 'Tenant', required: true, index: true },
-  },
-  { timestamps: true }
-);
-
-export default mongoose.model('Transport', TransportSchema);
+export default prisma;

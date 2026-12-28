@@ -1,11 +1,5 @@
-﻿// Tenant-scoped Mongoose model placeholder for the pedagogy/portfolios module.
-import mongoose from 'mongoose';
+// Tenant-scoped Prisma model placeholder for the pedagogy/portfolios/portfolios module.
+// Add the corresponding model to backend/prisma/schema.prisma and export prisma.<modelName> here.
+import { prisma } from '../../../config/db.js';
 
-const PortfoliosSchema = new mongoose.Schema(
-  {
-    tenantId: { type: mongoose.Schema.Types.ObjectId, ref: 'Tenant', required: true, index: true },
-  },
-  { timestamps: true }
-);
-
-export default mongoose.model('Portfolios', PortfoliosSchema);
+export default prisma;

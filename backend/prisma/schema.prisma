@@ -1,0 +1,157 @@
+// Prisma schema for the Multi-Tenant School Management System (PostgreSQL).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleName {
+  ADMIN
+  PRINCIPAL
+  HR
+  OFFICE_ACCOUNTANT
+  TEACHER
+  STUDENT
+  PARENT
+}
+
+enum AuditSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+model Tenant {
+  id                String             @id @default(uuid())
+  name              String
+  slug              String             @unique
+  enabledModules    String[]           @default([])
+  isActive          Boolean            @default(true)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  users             User[]
+  roles             Role[]
+  classSections     ClassSection[]
+  parentStudentMaps ParentStudentMap[]
+  teacherClassMaps  TeacherClassMap[]
+  auditLogs         AuditLog[]
+
+  @@map("tenants")
+}
+
+model User {
+  id                  String             @id @default(uuid())
+  tenantId            String
+  name                String
+  email               String
+  passwordHash        String
+  role                RoleName
+  isActive            Boolean            @default(true)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  tenant              Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  parentLinks         ParentStudentMap[] @relation("ParentLinks")
+  studentLinks        ParentStudentMap[] @relation("StudentLinks")
+  teachingAssignments TeacherClassMap[]
+  auditLogs           AuditLog[]
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+  @@map("users")
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  tenantId    String
+  name        RoleName
+  permissions String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+  @@map("roles")
+}
+
+model ClassSection {
+  id               String            @id @default(uuid())
+  tenantId         String
+  grade            String
+  section          String
+  academicYear     String
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  tenant           Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  teacherClassMaps TeacherClassMap[]
+
+  @@unique([tenantId, grade, section, academicYear])
+  @@index([tenantId])
+  @@map("class_sections")
+}
+
+model ParentStudentMap {
+  id           String   @id @default(uuid())
+  tenantId     String
+  parentId     String
+  studentId    String
+  relationship String   @default("GUARDIAN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  parent       User     @relation("ParentLinks", fields: [parentId], references: [id], onDelete: Cascade)
+  student      User     @relation("StudentLinks", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, parentId, studentId])
+  @@index([tenantId])
+  @@map("parent_student_maps")
+}
+
+model TeacherClassMap {
+  id             String       @id @default(uuid())
+  tenantId       String
+  teacherId      String
+  classSectionId String
+  subject        String       @default("")
+  isClassTeacher Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  tenant         Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  teacher        User         @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  classSection   ClassSection @relation(fields: [classSectionId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("teacher_class_maps")
+}
+
+model AuditLog {
+  id        String        @id @default(uuid())
+  tenantId  String
+  actorId   String
+  actorRole String
+  category  String
+  moduleKey String
+  action    String
+  target    String        @default("")
+  severity  AuditSeverity @default(INFO)
+  diff      Json          @default("{}")
+  ipAddress String        @default("")
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  tenant    Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  actor     User          @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@map("audit_logs")
+}

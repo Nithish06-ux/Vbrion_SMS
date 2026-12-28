@@ -1,11 +1,5 @@
-﻿// Tenant-scoped Mongoose model placeholder for the ops/library module.
-import mongoose from 'mongoose';
+// Tenant-scoped Prisma model placeholder for the ops/library/library module.
+// Add the corresponding model to backend/prisma/schema.prisma and export prisma.<modelName> here.
+import { prisma } from '../../../config/db.js';
 
-const LibrarySchema = new mongoose.Schema(
-  {
-    tenantId: { type: mongoose.Schema.Types.ObjectId, ref: 'Tenant', required: true, index: true },
-  },
-  { timestamps: true }
-);
-
-export default mongoose.model('Library', LibrarySchema);
+export default prisma;

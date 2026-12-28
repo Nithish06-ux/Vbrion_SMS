@@ -1,11 +1,5 @@
-﻿// Tenant-scoped Mongoose model placeholder for the core/attendance module.
-import mongoose from 'mongoose';
+// Tenant-scoped Prisma model placeholder for the core/attendance/attendance module.
+// Add the corresponding model to backend/prisma/schema.prisma and export prisma.<modelName> here.
+import { prisma } from '../../../config/db.js';
 
-const AttendanceSchema = new mongoose.Schema(
-  {
-    tenantId: { type: mongoose.Schema.Types.ObjectId, ref: 'Tenant', required: true, index: true },
-  },
-  { timestamps: true }
-);
-
-export default mongoose.model('Attendance', AttendanceSchema);
+export default prisma;
