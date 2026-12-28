@@ -1,26 +1,5 @@
-// Tenant-scoped relational mappings for ParentStudentMap and TeacherClassMap.
-import mongoose from 'mongoose';
+// Tenant-scoped relational mapping delegates for ParentStudentMap and TeacherClassMap via Prisma PostgreSQL.
+import { prisma } from '../config/db.js';
 
-const parentStudentMapSchema = new mongoose.Schema(
-  {
-    tenantId: { type: mongoose.Schema.Types.ObjectId, ref: 'Tenant', required: true, index: true },
-    parentId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    relationship: { type: String, default: 'GUARDIAN' },
-  },
-  { timestamps: true }
-);
-
-const teacherClassMapSchema = new mongoose.Schema(
-  {
-    tenantId: { type: mongoose.Schema.Types.ObjectId, ref: 'Tenant', required: true, index: true },
-    teacherId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    classSectionId: { type: mongoose.Schema.Types.ObjectId, ref: 'ClassSection', required: true },
-    subject: { type: String, default: '' },
-    isClassTeacher: { type: Boolean, default: false },
-  },
-  { timestamps: true }
-);
-
-export const ParentStudentMap = mongoose.model('ParentStudentMap', parentStudentMapSchema);
-export const TeacherClassMap = mongoose.model('TeacherClassMap', teacherClassMapSchema);
+export const ParentStudentMap = prisma.parentStudentMap;
+export const TeacherClassMap = prisma.teacherClassMap;

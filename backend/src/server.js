@@ -1,12 +1,10 @@
 // HTTP server entrypoint that initializes DB, Redis, Socket.IO, and BullMQ workers.
+import 'dotenv/config';
 import http from 'http';
-import dotenv from 'dotenv';
 import app from './app.js';
 import { connectDB } from './config/db.js';
 import { connectRedis } from './config/redis.js';
 import { initSocket } from './config/socket.js';
-
-dotenv.config();
 
 const PORT = process.env.PORT || 5000;
 
@@ -22,4 +20,7 @@ const startServer = async () => {
   });
 };
 
-startServer();
+startServer().catch((err) => {
+  console.error('Failed to start server:', err.message);
+  process.exit(1);
+});

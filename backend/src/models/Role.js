@@ -1,19 +1,4 @@
-// Tenant-scoped Role schema defining permissions for the 7 system roles.
-import mongoose from 'mongoose';
+// Tenant-scoped Role model delegate defining permissions for the 7 system roles via Prisma PostgreSQL.
+import { prisma } from '../config/db.js';
 
-const roleSchema = new mongoose.Schema(
-  {
-    tenantId: { type: mongoose.Schema.Types.ObjectId, ref: 'Tenant', required: true, index: true },
-    name: {
-      type: String,
-      enum: ['ADMIN', 'PRINCIPAL', 'HR', 'OFFICE_ACCOUNTANT', 'TEACHER', 'STUDENT', 'PARENT'],
-      required: true,
-    },
-    permissions: { type: [String], default: [] },
-  },
-  { timestamps: true }
-);
-
-roleSchema.index({ tenantId: 1, name: 1 }, { unique: true });
-
-export default mongoose.model('Role', roleSchema);
+export default prisma.role;
