@@ -12,9 +12,9 @@ export default function Topbar({ onMenuClick }) {
 
   const roleMeta = ROLES.find((r) => r.key === user.role);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login', { replace: true });
   };
 
   return (
@@ -40,7 +40,7 @@ export default function Topbar({ onMenuClick }) {
 
       <div className="flex items-center gap-3">
         {/* Multi-Child Switcher for Parent Role */}
-        {user.role === 'PARENT' && (
+        {user.role === 'PARENT' && selectedChild && (
           <div className="flex items-center gap-2 bg-[#F0F6FC] border border-blue-200 rounded-xl px-3 py-1.5">
             <Users className="w-4 h-4 text-sky-600 shrink-0" />
             <select

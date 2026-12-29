@@ -1,11 +1,22 @@
 // Exact 7-Role Hierarchy, Responsibilities, Key Restrictions, and RBAC Permission Matrix.
 export const ROLES = [
   {
+    key: 'SUPER_ADMIN',
+    label: 'Super Admin (Platform)',
+    shortLabel: 'Super Admin',
+    primaryInterface: 'Platform Portal',
+    dashboardPath: '/super-admin/dashboard',
+    responsibilities:
+      'Creates and manages schools, subscriptions, tenant modules, platform usage, and separate platform administrator identities.',
+    restrictions:
+      'Maintained separately from school-level user accounts.',
+  },
+  {
     key: 'ADMIN',
     label: 'Admin (IT / System)',
     shortLabel: 'Admin',
     primaryInterface: 'Web Portal',
-    dashboardPath: '/dashboard/admin',
+    dashboardPath: '/admin/dashboard',
     responsibilities:
       'Manages tenant setup, board config (CBSE/ICSE/State/IB), toggleable module packs, user accounts, RBAC permissions, biometric/RFID/GPS device mappings, and data backups/imports.',
     restrictions:
@@ -16,7 +27,7 @@ export const ROLES = [
     label: 'Principal (Management)',
     shortLabel: 'Principal',
     primaryInterface: 'Web + Mobile App',
-    dashboardPath: '/dashboard/principal',
+    dashboardPath: '/principal/dashboard',
     responsibilities:
       'Executive oversight across the school: live KPIs (admissions, fees, attendance, academics), early-warning student risk alerts, emergency school closure triggers, leave/substitution overrides, and final report card/TC sign-off.',
     restrictions:
@@ -27,7 +38,7 @@ export const ROLES = [
     label: 'HR (Human Resources)',
     shortLabel: 'HR',
     primaryInterface: 'Web Portal',
-    dashboardPath: '/dashboard/hr',
+    dashboardPath: '/hr/dashboard',
     responsibilities:
       'Full staff lifecycle: recruitment, onboarding, staff records, biometric/app attendance tracking, leave policy setup, leave approvals, monthly payroll data prep, deductions, allowances, and pay slip generation.',
     restrictions:
@@ -38,7 +49,7 @@ export const ROLES = [
     label: 'Office / Accountants',
     shortLabel: 'Office & Acct',
     primaryInterface: 'Web Portal',
-    dashboardPath: '/dashboard/office',
+    dashboardPath: '/office/dashboard',
     responsibilities:
       'Admission enquiry CRM, document verification, TC & bonafide generation, fee structures, invoicing, discounts/concessions, UPI/cash reconciliation, defaulter reminders, petty cash, inventory/stock, and vendor bills.',
     restrictions:
@@ -49,7 +60,7 @@ export const ROLES = [
     label: 'Teacher (incl. Class Advisor)',
     shortLabel: 'Teacher',
     primaryInterface: 'Web + Mobile App',
-    dashboardPath: '/dashboard/teacher',
+    dashboardPath: '/teacher/dashboard',
     responsibilities:
       'Marks daily/period attendance, enters exam marks, creates lesson plans/homework/LMS content, uses AI question paper & comment tools, logs sports/fitness metrics, applies for leave. Class Advisors get the protected Voice/Chat channel with parents.',
     restrictions:
@@ -58,9 +69,9 @@ export const ROLES = [
   {
     key: 'STUDENT',
     label: 'Student',
-    shortLabel: 'Student',
     primaryInterface: 'Mobile App (PWA) + Web',
-    dashboardPath: '/dashboard/student',
+    shortLabel: 'Student',
+    dashboardPath: '/student/dashboard',
     responsibilities:
       'Views timetable, attendance, homework/assignments, LMS videos/quizzes, marks/report cards, digital portfolio, library books, summer/annual coaching enrollment, sports achievements, and student leadership elections/portals.',
     restrictions:
@@ -71,7 +82,7 @@ export const ROLES = [
     label: 'Parent',
     shortLabel: 'Parent',
     primaryInterface: 'Mobile App (PWA)',
-    dashboardPath: '/dashboard/parent',
+    dashboardPath: '/parent/dashboard',
     responsibilities:
       "Tracks child(ren)'s live attendance, bus GPS proximity alerts, homework, marks/report cards, fitness metrics, and coaching; pays fees via UPI/card with instant receipts; submits one-touch emergency leave; receives multilingual text-to-voice notices; uses direct Class Advisor Voice/Chat.",
     restrictions:
