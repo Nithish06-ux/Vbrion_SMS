@@ -1,43 +1,146 @@
-// Authentication and tenant feature-flag context supporting 7-role demo switching and Parent multi-child state.
-import { createContext, useContext, useState } from 'react';
-import { ALL_MODULE_KEYS, CORE_MODULE_KEYS, MODULES } from '../config/modules.js';
+// Real FastAPI JWT/Cookie authentication context supporting 8 roles, RBAC permissions, and tenant module flags.
+import { createContext, useContext, useEffect, useState } from 'react';
+import axiosClient from '../api/axiosClient.js';
+import { CORE_MODULE_KEYS, MODULES } from '../config/modules.js';
 import { RBAC_MATRIX } from '../config/rbacConfig.js';
-import { DEMO_USERS, PARENT_CHILDREN } from '../data/mockData.js';
+
 
 const AuthContext = createContext(null);
 
+const BACKEND_ROLE_MAP = {
+  super_admin: 'SUPER_ADMIN',
+  admin: 'ADMIN',
+  principal: 'PRINCIPAL',
+  hr: 'HR',
+  office: 'OFFICE_ACCOUNTANT',
+  teacher: 'TEACHER',
+  student: 'STUDENT',
+  parent: 'PARENT',
+  driver: 'DRIVER',
+};
+
+// Map backend DB module_code values to frontend sidebar module keys
+const BACKEND_TO_UI_MODULE = {
+  school_settings: 'tenant_settings',
+  admissions: 'admissions',
+  attendance: 'attendance',
+  exams: 'exams',
+  fees: 'fees',
+  timetable: 'timetable',
+  transport: 'transport',
+  hostel: 'hostel',
+  library: 'library',
+  inventory: 'inventory',
+  gatepass: 'gatepass',
+  hr: 'hr_payroll',
+  payroll: 'hr_payroll',
+  lms: 'lms',
+  lesson_plans: 'lms',
+  portfolios: 'portfolios',
+  sports: 'sports',
+  coaching: 'coaching',
+  leadership: 'leadership',
+  voice_assistant: 'voice_chat',
+  translation: 'tts_translation',
+  early_warning: 'early_warning',
+  ai_question_papers: 'ai_assistant',
+};
+
+const normalizeApiUser = (apiUser) => {
+  const primaryRoleCode = apiUser.dashboard_path?.split('/')[1];
+  const roleKey = apiUser.is_platform_admin
+    ? 'SUPER_ADMIN'
+    : BACKEND_ROLE_MAP[primaryRoleCode] || 'UNKNOWN';
+
+  const granted = new Set(apiUser.permissions || []);
+  const permission = {
+    school_settings: 'school.read', lesson_plans: 'academics.read', portfolios: 'academics.read',
+    coaching: 'academics.read', leadership: 'academics.read', gatepass: 'students.read',
+    translation: 'notifications.read', voice_assistant: 'ai.use', early_warning: 'ai.review',
+    ai_question_papers: 'ai.use',
+  };
+  const mappedModules = [...new Set([
+    ...(apiUser.enabled_modules || [])
+      .filter(code => granted.has(permission[code] || code + '.read'))
+      .map(code => BACKEND_TO_UI_MODULE[code]).filter(Boolean),
+    ...['students.read', 'notifications.read', 'audit.read']
+      .map((p, i) => granted.has(p) && ['student_lifecycle', 'notices', 'audit_logs'][i])
+      .filter(Boolean),
+  ])];
+
+  return {
+    id: apiUser.id,
+    name: apiUser.full_name,
+    full_name: apiUser.full_name,
+    email: apiUser.email,
+    phone: apiUser.phone,
+    role: roleKey,
+    backendRoles: apiUser.roles || [],
+    backendPermissions: apiUser.permissions || [],
+    isPlatformAdmin: Boolean(apiUser.is_platform_admin),
+    tenantId: apiUser.tenant_id,
+    tenantName: apiUser.school?.display_name || 'Platform Control Plane',
+    schoolCode: apiUser.school?.school_code || 'platform',
+    board: apiUser.school?.education_board || 'MULTI',
+    branches: apiUser.branches || [],
+    dashboardPath: apiUser.dashboard_path,
+    activeModules: mappedModules,
+    permittedModules: mappedModules,
+    permissions: RBAC_MATRIX[roleKey] || {},
+  };
+};
+
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('edupulse_auth');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
+  const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [selectedChildId, setSelectedChildId] = useState(null);
+  const [family, setFamily] = useState(null);
+  const childrenList = family && family.owner === user?.id ? family.children : [];
+
+  useEffect(() => {
+    let active = true;
+    setFamily(null);
+    if (user?.role === 'PARENT') {
+      axiosClient.get('/parents/me/children').then(({ data }) => {
+        if (active) setFamily({ owner: user.id, children: data });
+      }).catch(() => { if (active) setFamily(null); });
     }
-  });
+    return () => { active = false; };
+  }, [user?.id, user?.role]);
 
-  const [selectedChildId, setSelectedChildId] = useState(PARENT_CHILDREN[0].id);
+  useEffect(() => {
+    let active = true;
+    const expired = () => { if (active) setUser(null); };
+    window.addEventListener('sms:expired', expired);
+    axiosClient.get('/auth/me')
+      .then(({ data }) => { if (active) setUser(normalizeApiUser(data)); })
+      .catch(expired)
+      .finally(() => setAuthReady(true));
+    return () => { active = false; window.removeEventListener('sms:expired', expired); };
+  }, []);
 
-  const loginWithRole = (roleKey) => {
-    const baseUser = DEMO_USERS[roleKey] || DEMO_USERS.ADMIN;
-    const payload = {
-      ...baseUser,
-      token: `mock-jwt-${roleKey.toLowerCase()}-${Date.now()}`,
-      activeModules: ALL_MODULE_KEYS,
-      permissions: RBAC_MATRIX[roleKey] || {},
-    };
-    localStorage.setItem('edupulse_auth', JSON.stringify(payload));
-    localStorage.setItem('token', payload.token);
-    localStorage.setItem('tenantId', payload.tenantId);
-    setUser(payload);
-    return payload;
+  const login = async ({ school_code, email, password }) => {
+    const { data } = await axiosClient.post('/auth/login', {
+      school_code,
+      email,
+      password,
+    });
+    const normalized = normalizeApiUser(data.user);
+    setUser(normalized);
+    return normalized;
   };
 
-  const loginWithCredentials = (email) => {
-    const matched = Object.values(DEMO_USERS).find(
-      (u) => u.email.toLowerCase() === email.trim().toLowerCase()
-    );
-    return loginWithRole(matched ? matched.role : 'ADMIN');
+  const logout = async () => {
+    try {
+      await axiosClient.post('/auth/logout', {});
+    } catch {
+      // Clear local session even if server is unreachable
+    }
+    sessionStorage.removeItem('sms_access_token');
+    localStorage.removeItem('edupulse_auth');
+    localStorage.removeItem('token');
+    localStorage.removeItem('tenantId');
+    setUser(null);
   };
 
   const toggleModule = (moduleKey) => {
@@ -46,8 +149,7 @@ export const AuthProvider = ({ children }) => {
     const updatedModules = exists
       ? user.activeModules.filter((k) => k !== moduleKey)
       : [...user.activeModules, moduleKey];
-    const updated = { ...user, activeModules: updatedModules };
-    localStorage.setItem('edupulse_auth', JSON.stringify(updated));
+    const updated = { ...user, activeModules: updatedModules.filter(k => user.permittedModules.includes(k)) };
     setUser(updated);
   };
 
@@ -57,32 +159,24 @@ export const AuthProvider = ({ children }) => {
     const updatedModules = enable
       ? Array.from(new Set([...user.activeModules, ...tierKeys]))
       : user.activeModules.filter((k) => !tierKeys.includes(k));
-    const updated = { ...user, activeModules: updatedModules };
-    localStorage.setItem('edupulse_auth', JSON.stringify(updated));
+    const updated = { ...user, activeModules: updatedModules.filter(k => user.permittedModules.includes(k)) };
     setUser(updated);
   };
 
-  const logout = () => {
-    localStorage.removeItem('edupulse_auth');
-    localStorage.removeItem('token');
-    localStorage.removeItem('tenantId');
-    setUser(null);
-  };
-
   const selectedChild =
-    PARENT_CHILDREN.find((c) => c.id === selectedChildId) || PARENT_CHILDREN[0];
+    childrenList.find((c) => c.id === selectedChildId) || childrenList[0];
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        authReady,
         setUser,
-        loginWithRole,
-        loginWithCredentials,
+        login,
+        logout,
         toggleModule,
         toggleTier,
-        logout,
-        childrenList: PARENT_CHILDREN,
+        childrenList,
         selectedChild,
         setSelectedChildId,
       }}

@@ -1,6 +1,6 @@
 // Tailwind CSS configuration with corporate blue design tokens and typography.
 export default {
-  content: ['./index.html', './src/**/*.{js,jsx}'],
+  content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}', './pages/**/*.tsx'],
   theme: {
     extend: {
       fontFamily: {

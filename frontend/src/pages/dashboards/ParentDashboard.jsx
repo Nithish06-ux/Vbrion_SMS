@@ -22,13 +22,16 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { PARENT_CHARTS } from '../../data/mockData.js';
 
 export default function ParentDashboard() {
-  const { selectedChild } = useAuth();
+  const { selectedChild: child } = useAuth();
   const [feePaid, setFeePaid] = useState(false);
   const [leaveSubmitted, setLeaveSubmitted] = useState(false);
   const [playingLang, setPlayingLang] = useState(null);
 
+  if (!child) return <DashboardLayout><p>No linked student available.</p></DashboardLayout>;
+  const selectedChild = { ...child, attendanceRate: '96.4%', busRoute: 'Sample route', pendingFee: 18500 };
   return (
     <DashboardLayout>
+      <p className="mb-4 text-sm text-slate-600">The child identity is verified. Charts, balances, bus tracking and actions below use demonstration data.</p>
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>

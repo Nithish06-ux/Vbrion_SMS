@@ -6,7 +6,8 @@ import { ShieldAlert } from 'lucide-react';
 import DashboardLayout from '../layout/DashboardLayout.jsx';
 
 export default function ProtectedRoute({ allowedRoles, moduleKey, children }) {
-  const { user } = useAuth();
+  const { user, authReady } = useAuth();
+  if (!authReady) return <main role="status" className="p-8">Checking session?</main>;
 
   if (!user) {
     return <Navigate to="/login" replace />;
