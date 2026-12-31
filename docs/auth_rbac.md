@@ -128,3 +128,5 @@ The browser uses HttpOnly access and refresh cookies. Send the readable sms_csrf
 For production set NODE_ENV=production, disable both demo flags, omit .env.demo and use HTTPS. Configure a restricted RUNTIME_DATABASE_URL with the sms_backend_runtime grants and no RLS bypass. The development fallback runs SET LOCAL ROLE in tenant transactions. DATABASE_URL still powers privileged platform operations and token lookups. Use dedicated service credentials and keep migration privileges separate in deployments. The in-memory rate limiter applies per process. Deploy a shared gateway limit for multiple workers.
 
 School recovery uses SMTP with STARTTLS outside demo mode. Configure SMTP_HOST, SMTP_PORT, SMTP_FROM and optional SMTP_USER and SMTP_PASSWORD. In demo mode the recovery API returns a reset preview locally. Never expose a demo server to the network. The platform account supports authenticated password change. School recovery does not reset platform credentials.
+
+See [Phase 2 academic management](academic_management.md) for academic workflows and the updated test suite.

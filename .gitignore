@@ -19,3 +19,9 @@ __pycache__/
 .pytest_cache/
 .venv/
 .next/
+
+.next-academic/
+*.tsbuildinfo
+celerybeat-schedule*
+
+frontend/.next-ui/

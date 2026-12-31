@@ -113,7 +113,7 @@ def _build_user_profile(principal: Principal) -> AuthenticatedUserOut:
                 text(
                     "SELECT b.id, b.branch_code, b.branch_name "
                     "FROM sms.user_branches ub JOIN sms.branches b ON b.id = ub.branch_id "
-                    "WHERE ub.user_id = :uid AND b.deleted_at IS NULL ORDER BY b.branch_name"
+                    "WHERE ub.user_id = :uid AND b.is_active AND b.deleted_at IS NULL ORDER BY b.branch_name"
                 ),
                 {"uid": principal.user_id},
             ).mappings().all()
@@ -338,14 +338,14 @@ def login(body: LoginRequest, request: Request, response: Response) -> TokenResp
                     text(
                         "SELECT b.id, b.branch_code, b.branch_name "
                         "FROM sms.user_branches ub JOIN sms.branches b ON b.id = ub.branch_id "
-                        "WHERE ub.user_id = :uid AND b.deleted_at IS NULL ORDER BY b.branch_name"
+                        "WHERE ub.user_id = :uid AND b.is_active AND b.deleted_at IS NULL ORDER BY b.branch_name"
                     ),
                     {"uid": user["id"]},
                 ).mappings().all()
             ]
             enabled_modules = list(
                 conn.execute(
-                    text("SELECT module_code FROM sms.tenant_modules WHERE is_enabled = true ORDER BY module_code")
+                    text("SELECT module_code FROM sms.tenant_modules WHERE is_enabled = true AND coalesce(config->>'school_disabled','false') <> 'true' ORDER BY module_code")
                 ).scalars().all()
             )
             write_audit(conn, tid, user["id"], "auth.login", "users", user["id"], {"roles": roles}, ip, ua)
@@ -508,7 +508,7 @@ def refresh_session(
             ).scalars().all()
         )
         enabled_modules = list(
-            conn.execute(text("SELECT module_code FROM sms.tenant_modules WHERE is_enabled = true")).scalars().all()
+            conn.execute(text("SELECT module_code FROM sms.tenant_modules WHERE is_enabled = true AND coalesce(config->>'school_disabled','false') <> 'true'")).scalars().all()
         )
 
     principal = Principal(
