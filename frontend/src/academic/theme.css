@@ -88,6 +88,7 @@
   white-space: nowrap;
   cursor: pointer;
 }
+<<<<<<< Updated upstream
 .erp .section-nav .btn {
   flex: 0 0 auto;
   min-width: max-content;
@@ -110,6 +111,8 @@
 .erp .operations-filters .field {
   width: 100%;
 }
+=======
+>>>>>>> Stashed changes
 .erp .btn:hover,
 .erp .selected,
 .erp .gridtable tbody tr:hover {
