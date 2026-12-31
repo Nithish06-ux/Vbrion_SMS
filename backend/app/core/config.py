@@ -41,7 +41,11 @@ class Settings(BaseSettings):
     db_max_overflow: int = 20
     redis_url: str = Field(default="redis://localhost:6379", alias="REDIS_URL")
     jwt_secret: str = Field(..., alias="JWT_SECRET")
+    operations_email: bool = False
     smtp_host: str | None = None
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
     smtp_port: int = 587
     smtp_user: str | None = None
     smtp_password: str | None = None

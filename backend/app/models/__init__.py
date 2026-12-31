@@ -8,3 +8,5 @@ __all__ = [
     "operations",
     "lms_comms_ai",
 ]
+
+from app.academic.models import Event, Attachment, AttendanceReceipt

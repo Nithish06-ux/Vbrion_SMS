@@ -49,8 +49,8 @@ def test_total_tables_and_alembic_head(owner_engine):
             )
         ).scalar_one()
         rev = conn.execute(text("SELECT version_num FROM sms.alembic_version")).scalar_one()
-    assert count == 104
-    assert rev == "0007_tenant_permissions"
+    assert count == 126
+    assert rev == "0014_operations_policy"
 
 
 def test_all_tenant_tables_have_forced_rls_and_policy(owner_engine):

@@ -19,3 +19,12 @@ __pycache__/
 .pytest_cache/
 .venv/
 .next/
+
+.next-academic/
+*.tsbuildinfo
+celerybeat-schedule*
+<<<<<<< Updated upstream
+
+frontend/.next-ui/
+=======
+>>>>>>> Stashed changes

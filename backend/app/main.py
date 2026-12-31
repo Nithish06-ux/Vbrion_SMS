@@ -3,9 +3,10 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.api.v1 import auth, rbac, scoped, users
+from app.api.v1 import auth, rbac, scoped, users, academic
 from app.core.config import get_settings
 from app.core.database import engine
+from app.operations.api import router as operations_router
 
 settings = get_settings()
 
@@ -55,3 +56,7 @@ app.include_router(auth.router, prefix="/api/v1")
 app.include_router(users.router, prefix="/api/v1")
 app.include_router(rbac.router, prefix="/api/v1")
 app.include_router(scoped.router, prefix="/api/v1")
+
+app.include_router(academic.router, prefix="/api/v1")
+
+app.include_router(operations_router,prefix="/api/v1")

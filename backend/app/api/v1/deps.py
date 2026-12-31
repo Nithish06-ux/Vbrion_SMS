@@ -197,7 +197,7 @@ def get_current_principal(request: Request) -> Principal:
         )
         enabled_modules = list(
             conn.execute(
-                text("SELECT module_code FROM sms.tenant_modules WHERE is_enabled = true ORDER BY module_code")
+                text("SELECT module_code FROM sms.tenant_modules WHERE is_enabled = true AND coalesce(config->>'school_disabled','false') <> 'true' ORDER BY module_code")
             ).scalars().all()
         )
 
