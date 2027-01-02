@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from test_academic import login, uuid4
 
 
@@ -73,8 +75,14 @@ def test_finance():
     act(c, "finance/refunds", rid, "approve", 403)
     act(login("principal")[0], "finance/refunds", rid, "approve")
     assert float(read(c, "finance/invoices")["rows"][0]["paid_amount"]) == 50
-    rows = read(c, "finance/reports")["rows"]
-    assert sum(float(r["credit"]) - float(r["debit"]) for r in rows) == 0
+    report = read(c, "finance/reports")
+    rows = report["rows"]
+    while len(rows) < report["total"]:
+        batch = read(c, "finance/reports", offset=len(rows))["rows"]
+        assert batch
+        rows.extend(batch)
+    assert rows
+    assert sum(Decimal(str(r["credit"])) - Decimal(str(r["debit"])) for r in rows) == 0
 
 
 def test_exports():

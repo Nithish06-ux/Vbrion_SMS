@@ -8,19 +8,37 @@ from starlette.convertors import StringConvertor, register_url_convertor
 
 from app.academic.repository import School, check, school
 
-from . import finance, gateway, hr, payroll
+from . import overview, finance, gateway, hr, payroll
+from . import transport
+from . import hostel
+from . import library
+from . import inventory
+from . import gatepass
+from . import communication
 from .core import access, insert, options, registry, schema
 from .reports import render
 
 
 class Area(StringConvertor):
-    regex = "finance|hr|payroll"
+    regex = "finance|hr|payroll|operations|transport|hostel|library|inventory|gatepass|communication"
 
 
 register_url_convertor("operations", Area())
 school_scope = Depends(school)
 router = APIRouter()
-services = {"finance": finance, "hr": hr, "payroll": payroll}
+router.include_router(gatepass.router)
+services = {
+    "communication": communication,
+    "gatepass": gatepass,
+    "inventory": inventory,
+    "library": library,
+    "hostel": hostel,
+    "transport": transport,
+    "operations": overview,
+    "finance": finance,
+    "hr": hr,
+    "payroll": payroll,
+}
 
 
 class Listing(BaseModel):
@@ -69,6 +87,8 @@ def listing(
     )
     activity = {}
     metrics, filters, charts = {}, {}, {}
+    if area == "operations":
+        metrics = overview.metrics(db)
     if area == "payroll" and key == "overview":
         metrics = payroll.dashboard(db)
     if area == "hr" and key == "overview":

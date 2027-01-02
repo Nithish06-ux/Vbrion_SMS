@@ -46,7 +46,12 @@ def deliver(tid):
             )
 
 
-@app.task(name="academic.absences")
+@app.task(
+    name="academic.absences",
+    autoretry_for=(Exception,),
+    retry_backoff=True,
+    max_retries=4,
+)
 def absences():
     with owner_engine.connect() as c:
         tenants = list(
@@ -75,3 +80,19 @@ def operations():
     for tenant in tenants():
         deliver(tenant)
         send_email(tenant)
+
+
+app.conf.beat_schedule["inbox"] = {"task": "operations.inbox", "schedule": 60.0}
+
+
+@app.task(
+    name="operations.inbox",
+    autoretry_for=(Exception,),
+    retry_backoff=True,
+    max_retries=4,
+)
+def scheduled_inbox():
+    from app.operations.notices import tenants
+    from app.operations.communication import deliver
+
+    return sum(deliver(tid) for tid in tenants())

@@ -1,0 +1,194 @@
+# Phase 4 repository audit ? 2 January 2027
+
+The initial checkout praveena (a4e3fe7) lacks the Phase 3 application. Local main 18ba1e4 contains it. Stabilization uses that revision on fix/phase3-stabilization. Existing preview folders are generated assets. The previous recovery notes predate the merge. Seven committed conflicts affect generated route types, build ignores, directory navigation, operation filters and CSS. The existing preview responds but Vitest cannot collect and TypeScript fails.
+
+## Integration plan
+
+1. Retain mobile navigation and desktop links, use generated Next route references, check build, tests and restricted QA isolation at 0014_operations_policy. Keep preview 5174 separate.
+2. Extend the Next catch-all and academic Shell, shared State, Header, Badge, forms and Directory. Filter catalog using school entitlements and permission checks. Reuse branch/year context and theme.css.
+3. Extend FastAPI v1 dependencies, tenant_conn and academic School with explicit workflow actions. Reuse operations finance, audit, reports and notices. Keep legacy backend/src modules, Prisma, Vite and their separate auth outside this path.
+4. Inspect existing vehicle, stop, assignment, room, loan, inventory and notification constraints before adding migrations. Deliver transport, hostel, library, stock, gate and communications in order. Missing capabilities include bed-level locking, purchase receipts, pass verification and consent-aware delivery.
+5. Exercise concurrent writes, denied access, financial replay protection, exports and responsive UI against isolated fixtures before rollout.
+
+Dependencies include PostgreSQL, SQLAlchemy, Alembic, FastAPI, Pydantic, Redis, Celery, ReportLab, openpyxl, React Router, Next, Tailwind, Lucide, Vitest and pytest. Redis was unavailable in the baseline. Keep payment and outbound adapters isolated. Unmarked payroll days currently count as payable.
+
+## Baseline API inventory
+
+- GET /health
+- GET /db-health
+- GET /api/v1/auth/schools
+- GET /api/v1/auth/demo-accounts
+- POST /api/v1/auth/login
+- POST /api/v1/auth/refresh
+- POST /api/v1/auth/logout
+- GET, PATCH /api/v1/auth/me
+- POST /api/v1/auth/forgot-password
+- POST /api/v1/auth/reset-password
+- POST /api/v1/auth/change-password
+- GET /api/v1/branches
+- GET, POST /api/v1/users
+- GET, PATCH /api/v1/users/{user_id}
+- PATCH /api/v1/users/{user_id}/status
+- POST /api/v1/users/{user_id}/roles
+- POST /api/v1/users/{user_id}/reset-password
+- GET /api/v1/roles
+- GET /api/v1/permissions
+- GET, PUT /api/v1/roles/{role_code}/permissions
+- GET, POST /api/v1/platform/schools
+- GET /api/v1/sections/{section_id}/students
+- GET /api/v1/students/{student_id}
+- GET /api/v1/sections/{section_id}/subjects/{subject_id}
+- PUT /api/v1/platform/schools/{school_id}
+- GET /api/v1/parents/me/children
+- GET /api/v1/academic/context
+- GET, PUT /api/v1/academic/settings
+- GET /api/v1/academic/search
+- POST /api/v1/academic/admissions/{record}/advance
+- POST /api/v1/academic/files/{key}/{record}
+- GET /api/v1/academic/files/{key}/{record}/{file_id}
+- GET /api/v1/academic/profiles/{key}/{record}
+- POST /api/v1/academic/substitutions/{record}/approve
+- POST /api/v1/academic/exams/{record}/{action}
+- GET, POST /api/v1/academic/attendance
+- GET /api/v1/academic/attendance/history
+- GET /api/v1/academic/dashboard
+- GET, POST /api/v1/academic/records/{key}
+- PUT /api/v1/academic/records/{key}/{record}
+- GET, POST /api/v1/{area}/{key}
+- POST /api/v1/{area}/{key}/{id}/{action}
+- GET /api/v1/{area}/{key}/export/{ext}
+- POST /api/v1/hr/documents/upload
+- GET /api/v1/hr/documents/{record}/download
+- POST /api/v1/finance/razorpay/orders/{invoice}
+- POST /api/v1/finance/razorpay/hook/{tenant}
+- PUT /api/v1/{area}/{key}/{id}
+
+## sms tables and RLS enabled flag (includes migration history)
+
+- academic_events (True)
+- academic_files (True)
+- academic_periods (True)
+- academic_terms (True)
+- academic_years (True)
+- accounts (True)
+- admissions (True)
+- ai_question_papers (True)
+- ai_requests (True)
+- alembic_version (False)
+- appraisals (True)
+- attendance_corrections (True)
+- attendance_receipts (True)
+- audit_logs (True)
+- bank_matches (True)
+- branches (True)
+- class_curriculum (True)
+- classes (True)
+- classrooms (True)
+- consent_records (True)
+- contracts (True)
+- conversation_messages (True)
+- conversation_participants (True)
+- conversation_threads (True)
+- correction_requests (True)
+- data_retention_policies (True)
+- departments (True)
+- designations (True)
+- driver_access_profiles (True)
+- employee_attendance (True)
+- employee_documents (True)
+- employee_salary_items (True)
+- employee_salary_structures (True)
+- employee_shift_assignments (True)
+- employees (True)
+- exam_result_revisions (True)
+- exam_results (True)
+- exam_schedules (True)
+- exams (True)
+- expenses (True)
+- fee_categories (True)
+- fee_invoice_items (True)
+- fee_invoices (True)
+- fee_payments (True)
+- fee_refunds (True)
+- fee_structures (True)
+- financial_ledger_entries (True)
+- financial_periods (True)
+- gateway_orders (True)
+- grading_scales (True)
+- hostel_allocations (True)
+- hostel_attendance (True)
+- hostel_complaints (True)
+- hostel_rooms (True)
+- hostels (True)
+- inventory_items (True)
+- inventory_purchase_orders (True)
+- inventory_stock_movements (True)
+- inventory_suppliers (True)
+- leave_balances (True)
+- leave_requests (True)
+- leave_types (True)
+- lesson_plans (True)
+- library_book_copies (True)
+- library_books (True)
+- library_loans (True)
+- lms_assignments (True)
+- lms_courses (True)
+- lms_materials (True)
+- lms_progress (True)
+- lms_submissions (True)
+- login_attempts (True)
+- modules (False)
+- notifications (True)
+- operation_notices (True)
+- operations_policy (True)
+- parents (True)
+- password_reset_tokens (True)
+- payroll_adjustments (True)
+- payroll_rules (True)
+- payroll_runs (True)
+- payslips (True)
+- permissions (False)
+- platform_admins (False)
+- platform_refresh_sessions (False)
+- recruitment (True)
+- refresh_sessions (True)
+- refund_reviews (True)
+- registered_devices (True)
+- report_cards (True)
+- role_permissions (False)
+- roles (False)
+- salary_components (True)
+- school_settings (True)
+- schools (False)
+- sections (True)
+- separations (True)
+- sports_achievements (True)
+- sports_activities (True)
+- sports_events (True)
+- sports_participations (True)
+- student_attendance (True)
+- student_early_warnings (True)
+- student_enrollments (True)
+- student_fee_assignments (True)
+- student_guardians (True)
+- student_transfers_alumni (True)
+- student_transport_assignments (True)
+- students (True)
+- subjects (True)
+- teacher_assignments (True)
+- teachers (True)
+- tenant_modules (True)
+- tenant_role_permissions (True)
+- timetable_slots (True)
+- timetable_substitutions (True)
+- transport_gps_logs (True)
+- transport_routes (True)
+- transport_stops (True)
+- transport_trips (True)
+- transport_vehicles (True)
+- user_branches (True)
+- user_roles (True)
+- users (True)
+- vehicle_maintenance_logs (True)
+- vendors (True)
+- work_shifts (True)

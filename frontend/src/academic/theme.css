@@ -1,13 +1,13 @@
 @import "@fontsource-variable/inter";
 .erp {
-  --bg: #f8fafc;
+  --bg: #f4f7f5;
   --card: #fff;
-  --text: #0f172a;
+  --text: #142e23;
   --muted: #64748b;
-  --line: #e2e8f0;
-  --selected: #eef2ff;
-  --ink: #4338ca;
-  --accent: #818cf8;
+  --line: #dfe7e2;
+  --selected: #dcfce7;
+  --ink: #166534;
+  --accent: #15803d;
   --success: #16a34a;
   --warning: #d97706;
   --danger: #dc2626;
@@ -38,7 +38,7 @@
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow: 0 2px 4px #0f172a04;
+  box-shadow: 0 2px 4px #142e2304;
   color: var(--text);
 }
 .erp dialog {
@@ -48,7 +48,7 @@
   margin: auto;
 }
 .erp dialog::backdrop {
-  background: #0f172a70;
+  background: #142e2370;
 }
 .erp .sub {
   color: var(--muted);
@@ -88,14 +88,13 @@
   white-space: nowrap;
   cursor: pointer;
 }
-<<<<<<< Updated upstream
 .erp .section-nav .btn {
   flex: 0 0 auto;
   min-width: max-content;
   font-size: 0.875rem;
 }
 .erp .section-nav [aria-current="page"] {
-  border-color: #818cf8;
+  border-color: #15803d;
 }
 .erp .operations-filters {
   display: grid;
@@ -111,8 +110,6 @@
 .erp .operations-filters .field {
   width: 100%;
 }
-=======
->>>>>>> Stashed changes
 .erp .btn:hover,
 .erp .selected,
 .erp .gridtable tbody tr:hover {
@@ -126,7 +123,7 @@
 }
 .erp .primary:hover {
   color: white;
-  background: #4338ca;
+  background: #166534;
 }
 .erp button:disabled {
   opacity: 0.55;
@@ -157,8 +154,8 @@
   background: #ffffff12;
 }
 .erp .rail a.active {
-  background: #eef2ff;
-  color: #4338ca;
+  background: #dcfce7;
+  color: #166534;
   font-weight: 650;
 }
 .erp .gridtable {
@@ -236,7 +233,7 @@
   color: var(--warning);
 }
 .erp .rail a.active:hover {
-  background: #eef2ff;
+  background: #dcfce7;
 }
 .erp button:disabled {
   cursor: not-allowed;
