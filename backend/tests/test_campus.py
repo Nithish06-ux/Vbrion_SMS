@@ -97,3 +97,51 @@ def test_hostel():
     a = create(c, "hostel/allocations", **data)
     assert c.post("/api/v1/hostel/allocations", json=data).status_code == 409
     act(c, "hostel/allocations", a, "depart")
+
+
+def test_library():
+    c, _ = login("admin")
+    ref = uuid4().hex[:10]
+    book = create(
+        c,
+        "library/books",
+        isbn=ref,
+        title=ref,
+        author="QA",
+        publisher="QA",
+        category="History",
+        shelf_location="H",
+    )
+    copy = create(
+        c,
+        "library/copies",
+        book_id=book,
+        accession_number=ref,
+        barcode=ref,
+        purchase_price=100,
+        acquired_date="2026-01-01",
+    )
+    members = read(c, "library/members")["rows"]
+    member = (
+        members[0]["id"]
+        if members
+        else create(
+            c,
+            "library/members",
+            student_id=pick(c, "library/members", "student_id"),
+            membership_number=ref,
+            issue_limit=2,
+            loan_days=14,
+            daily_fine=1,
+        )
+    )
+    loan = create(c, "library/loans", member_id=member, copy_id=copy)
+    assert (
+        c.post(
+            "/api/v1/library/loans", json=dict(member_id=member, copy_id=copy)
+        ).status_code
+        == 422
+    )
+    act(c, "library/loans", loan, "renew")
+    act(c, "library/loans", loan, "return")
+    act(c, "library/loans", loan, "return", 404)
