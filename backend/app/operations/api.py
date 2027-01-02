@@ -10,6 +10,7 @@ from app.academic.repository import School, check, school
 
 from . import overview, finance, gateway, hr, payroll
 from . import transport
+from . import hostel
 from .core import access, insert, options, registry, schema
 from .reports import render
 
@@ -22,6 +23,7 @@ register_url_convertor("operations", Area())
 school_scope = Depends(school)
 router = APIRouter()
 services = {
+    "hostel": hostel,
     "transport": transport,
     "operations": overview,
     "finance": finance,

@@ -63,3 +63,37 @@ def test_transport():
     act(c, "transport/trips", trip, "start")
     act(c, "transport/trips", trip, "finish")
     assert stop
+
+
+def test_hostel():
+    c, _ = login("admin")
+    ref = uuid4().hex[:8]
+    h = create(
+        c,
+        "hostel/buildings",
+        hostel_code=ref,
+        hostel_name=ref,
+        hostel_type="co_ed",
+        address="QA",
+        total_capacity=2,
+        warden_employee_id=pick(c, "hostel/buildings", "warden_employee_id"),
+    )
+    room = create(
+        c,
+        "hostel/rooms",
+        hostel_id=h,
+        room_number="1",
+        floor=1,
+        room_type="double",
+        capacity=2,
+        monthly_fee=200,
+    )
+    assert read(c, "hostel/beds", q=ref)["total"] == 2
+    data = dict(
+        room_id=room,
+        student_id=pick(c, "hostel/allocations", "student_id"),
+        bed_number="1",
+    )
+    a = create(c, "hostel/allocations", **data)
+    assert c.post("/api/v1/hostel/allocations", json=data).status_code == 409
+    act(c, "hostel/allocations", a, "depart")
