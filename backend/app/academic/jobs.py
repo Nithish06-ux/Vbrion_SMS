@@ -46,7 +46,12 @@ def deliver(tid):
             )
 
 
-@app.task(name="academic.absences")
+@app.task(
+    name="academic.absences",
+    autoretry_for=(Exception,),
+    retry_backoff=True,
+    max_retries=4,
+)
 def absences():
     with owner_engine.connect() as c:
         tenants = list(

@@ -1,0 +1,9 @@
+﻿# Stabilization · 2 January 2027
+
+Base main 18ba1e4. All seven conflicts removed. Kept both preview ignores, Next default generated route reference, mobile select, accessible scrollable desktop links, responsive filter grid and Phase 3 dispatch. Full tracked marker scan clean. Existing preview untouched.
+
+- Vitest 7 passed including simulated widths 375, 768 and 1440. TypeScript emitted no diagnostics. Next production build generated three static pages and the catch-all route. No standalone ESLint configuration was available.
+- FastAPI health and OpenAPI responded. Both databases were at 0014_operations_policy. pip check clean. Ruff passed on operations, jobs and changed tests.
+- First QA attempt mistakenly specified the owner as explicit runtime URL. Runtime guard rejected it (48 failures). Removed the override to exercise the built-in restricted SET LOCAL ROLE in sms_auth_test. Next run 61 passed, ledger test failed on binary floating point residue. Kept exact zero assertion with Decimal and all pages. Final pytest 64 passed in 30.70 seconds with one Starlette deprecation. Includes eight login roles and dashboard destinations, reset, refresh/logout, CSRF, tenant and branch denial, fee collection, approvals, payroll and mocked gateway replay. No full browser walkthrough.
+- Added bounded absence retries, fixed notice counts and tested Celery tasks locally with eager execution, replay and mocked SMTP STARTTLS. Docker engine unavailable and no local Redis listener. Live worker, Beat, provider delivery and checkout remain unverified. No external sends or transfers. Payroll assumes unmarked days payable and needs policy review.
+- Use docs/auth_rbac.md for isolated QA, leaving RUNTIME_DATABASE_URL unset when using the built-in role switch. Never point tests at the development database. Production remains blocked.

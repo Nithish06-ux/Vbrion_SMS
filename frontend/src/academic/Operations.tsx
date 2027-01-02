@@ -127,11 +127,7 @@ export default function Operations({ resource, suffix, version }: any) {
             </Action>
           ))}
       </header>
-<<<<<<< Updated upstream
       <div className="operations-filters">
-=======
-      <div className="flex flex-wrap items-end gap-2">
->>>>>>> Stashed changes
         <label>
           Search
           <input

@@ -46,6 +46,7 @@ select distinct e.*,u.email from events e join sms.users u on u.id=e.user_id and
 def deliver(tid):
     with tenant_conn(tid) as c:
         events = c.execute(text(EVENTS)).mappings().all()
+        delivered = 0
         for event in events:
             values = dict(event, tid=tid)
             if c.execute(
@@ -58,6 +59,7 @@ def deliver(tid):
       values(:tid,:user_id,:title,:message,'in_app','sent',now())"""),
                     values,
                 )
+                delivered += 1
                 from app.core.config import get_settings
 
                 cfg = get_settings()
@@ -73,7 +75,7 @@ def deliver(tid):
       values(:tid,:user_id,:title,:message,'email','queued',jsonb_build_object('source','operations'))"""),
                         values,
                     )
-        return len(events)
+        return delivered
 
 
 def tenants():

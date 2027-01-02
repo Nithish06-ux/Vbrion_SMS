@@ -1,10 +1,6 @@
 import Operations from "./Operations";
 import { useState, useEffect } from "react";
-<<<<<<< Updated upstream
 import { Link, useParams, useLocation, useNavigate } from "react-router-dom";
-=======
-import { Link, useParams, useLocation } from "react-router-dom";
->>>>>>> Stashed changes
 import {
   Plus,
   Search,
@@ -23,7 +19,6 @@ import Details from "./Details";
 import Attendance from "./Attendance";
 import Dashboard from "./Dashboard";
 
-<<<<<<< Updated upstream
 function revealCurrent(node: HTMLAnchorElement | null) {
   const strip = node?.parentElement;
   if (!node || !strip) return;
@@ -35,9 +30,6 @@ function revealCurrent(node: HTMLAnchorElement | null) {
 
 export default function Page({ page }: any) {
   const navigate = useNavigate();
-=======
-export default function Page({ page }: any) {
->>>>>>> Stashed changes
   const { key } = useParams();
   const k = page || key;
   const { pages, branch, year, context, version } = useSchool();
@@ -55,7 +47,6 @@ export default function Page({ page }: any) {
         {resource.group} / {resource.name}
       </div>
       {siblings.length > 1 && (
-<<<<<<< Updated upstream
         <nav aria-label={resource.group} className="section-nav mb-4">
           <select
             className="field md:hidden w-full"
@@ -82,18 +73,6 @@ export default function Page({ page }: any) {
               </Link>
             ))}
           </div>
-=======
-        <nav className="flex gap-2 overflow-x-auto pb-3 mb-2">
-          {siblings.map((p) => (
-            <Link
-              className={"btn " + (p.key === k ? "selected" : "")}
-              key={p.key}
-              to={"/academic/" + p.key}
-            >
-              {p.name}
-            </Link>
-          ))}
->>>>>>> Stashed changes
         </nav>
       )}
       {!year && !["academic_years", "settings", "branches"].includes(k) ? (

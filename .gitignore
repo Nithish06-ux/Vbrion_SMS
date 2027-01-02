@@ -23,8 +23,5 @@ __pycache__/
 .next-academic/
 *.tsbuildinfo
 celerybeat-schedule*
-<<<<<<< Updated upstream
 
 frontend/.next-ui/
-=======
->>>>>>> Stashed changes
