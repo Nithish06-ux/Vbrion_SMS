@@ -177,7 +177,7 @@ export default function Operations({ resource, suffix, version }: any) {
       </div>
       {error && !modal && <State error={error} />}
       {!rows ? (
-        <State error={result.error} />
+        <><State error={result.error} />{result.error && <button className="btn" onClick={() => refresh()}>Retry</button>}</>
       ) : (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

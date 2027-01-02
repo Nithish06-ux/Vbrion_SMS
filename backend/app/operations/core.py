@@ -7,6 +7,22 @@ from fastapi import HTTPException
 from app.academic.repository import check
 
 registry = {}
+campus = {
+    "transport": "Transport",
+    "hostel": "Hostel",
+    "library": "Library",
+    "inventory": "Inventory",
+    "gatepass": "Gate pass",
+    "communication": "Communication",
+}
+
+
+def permitted(db, area):
+    return (
+        db.role("admin", "office", "principal")
+        and area in db.user.enabled_modules
+        and db.allows(area + ".read")
+    )
 
 
 def page(
@@ -24,6 +40,11 @@ def page(
 
 
 def access(db, area, p):
+    if area == "operations":
+        return any(permitted(db, a) for a in campus), False
+    if area in campus:
+        read = permitted(db, area)
+        return read, read and db.allows(area + ".manage")
     module = "fees" if area == "finance" else area
     own = p["personal"] and area != "finance" and db.role("teacher")
     read = module in db.user.enabled_modules and (own or db.allows(module + ".read"))
@@ -79,6 +100,8 @@ def links(db):
             "route": k,
             "name": p["name"],
             "group": {
+                **campus,
+                "operations": "School operations",
                 "finance": "Finance",
                 "hr": "Human resources",
                 "payroll": "Payroll",

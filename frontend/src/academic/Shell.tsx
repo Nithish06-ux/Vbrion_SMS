@@ -43,6 +43,13 @@ const groups: any = {
   Finance: Wallet,
   "Human resources": BriefcaseBusiness,
   Payroll: Banknote,
+  "School operations": Grid2X2,
+  Transport: Grid2X2,
+  Hostel: School,
+  Library: BookOpen,
+  Inventory: ClipboardCheck,
+  "Gate pass": FileCheck2,
+  Communication: Contact,
   Settings: Settings,
   "Other modules": Grid2X2,
 };
