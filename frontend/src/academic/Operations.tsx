@@ -21,6 +21,18 @@ import {
 
 export default function Operations({ resource, suffix, version }: any) {
   const { notify, refresh } = useSchool();
+  const [matrix, showCode] = useState<boolean[][]>([]);
+  const [scan, setScan] = useState("");
+  async function gate(id?: string) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const {data} = await api.post("/gatepass/" + (id ? "token/" + id : "scan/verify") + suffix, id ? {} : {token: scan});
+      if (id) showCode(data.matrix);
+      else {setScan(""); showCode([]); notify(data.accepted ? "Exit recorded" : "Pass invalid, expired or already used"); refresh();}
+    } catch (err) {fail(message(err));}
+    finally {setBusy(false);}
+  }
   const [editing, edit] = useState<any>(null);
   const [offset, page] = useState(0),
     [modal, open] = useState(false),
@@ -127,6 +139,13 @@ export default function Operations({ resource, suffix, version }: any) {
             </Action>
           ))}
       </header>
+      {actions?.includes("approved:qr") && <section className="panel p-4">
+        <form className="flex gap-2" onSubmit={e => { e.preventDefault(); gate(); }}>
+          <input type="password" className="field" required maxLength={128} aria-label="Scan pass" placeholder="Scan pass with QR reader" value={scan} onChange={e=>setScan(e.target.value)} />
+          <button disabled={busy} className="btn">Verify exit</button>
+        </form>
+        {matrix.length>0 && <div><svg width="240" viewBox={[-4,-4,matrix.length+8,matrix.length+8].join(" ")} role="img" aria-label="Single-use gate pass" style={{background:"white"}} shapeRendering="crispEdges">{matrix.map((row,y)=>row.map((bit,x)=>bit && <rect key={x} x={x} y={y} width="1" height="1" fill="black"/>))}</svg><button className="btn" onClick={()=>showCode([])}>Hide pass</button></div>}
+      </section>}
       <div className="operations-filters">
         <label>
           Search
@@ -299,7 +318,7 @@ export default function Operations({ resource, suffix, version }: any) {
                                 key={a}
                                 disabled={busy}
                                 onClick={() =>
-                                  a === "edit"
+                                  a.endsWith(":qr") ? gate(row.id) : a === "edit"
                                     ? (edit(row), fail(""), open(true))
                                     : a === "checkout"
                                       ? checkout(row.id)

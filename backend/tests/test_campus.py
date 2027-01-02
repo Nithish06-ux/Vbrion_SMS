@@ -201,3 +201,31 @@ def test_inventory():
         purchase_cost=5,
     )
     act(c, "inventory/assets", asset, "return")
+
+
+def test_gate():
+    c, _ = login("admin")
+    visitor = create(
+        c,
+        "gatepass/visitors",
+        visitor_name="QA",
+        organization="Example",
+        purpose="Meeting",
+        host_id=pick(c, "gatepass/visitors", "host_id"),
+    )
+    act(c, "gatepass/visitors", visitor, "leave")
+    pid = create(
+        c,
+        "gatepass/passes",
+        student_id=pick(c, "gatepass/passes", "student_id"),
+        reason="Test",
+    )
+    act(c, "gatepass/passes", pid, "approve", 403)
+    act(login("principal")[0], "gatepass/passes", pid, "approve")
+    result = c.post("/api/v1/gatepass/token/" + pid).json()
+    assert result["matrix"]
+    for expected in [True, False]:
+        assert c.post(
+            "/api/v1/gatepass/scan/verify", json={"token": result["token"]}
+        ).json() == {"accepted": expected}
+    act(c, "gatepass/passes", pid, "return")

@@ -13,6 +13,7 @@ from . import transport
 from . import hostel
 from . import library
 from . import inventory
+from . import gatepass
 from .core import access, insert, options, registry, schema
 from .reports import render
 
@@ -24,7 +25,9 @@ class Area(StringConvertor):
 register_url_convertor("operations", Area())
 school_scope = Depends(school)
 router = APIRouter()
+router.include_router(gatepass.router)
 services = {
+    "gatepass": gatepass,
     "inventory": inventory,
     "library": library,
     "hostel": hostel,
