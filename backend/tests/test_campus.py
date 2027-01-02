@@ -229,3 +229,28 @@ def test_gate():
             "/api/v1/gatepass/scan/verify", json={"token": result["token"]}
         ).json() == {"accepted": expected}
     act(c, "gatepass/passes", pid, "return")
+
+
+def test_delivery():
+    from app.academic.jobs import scheduled_inbox
+
+    c, _ = login("admin")
+    ref = uuid4().hex
+    data = dict(
+        recipient=pick(c, "communication/jobs", "recipient"),
+        reference=ref,
+        title="QA",
+        message="Reminder",
+        send_at_ist="2020-01-01T09:00",
+    )
+    assert (
+        c.post(
+            "/api/v1/communication/jobs", json={**data, "recipient": str(uuid4())}
+        ).status_code
+        == 422
+    )
+    create(c, "communication/jobs", **data)
+    assert c.post("/api/v1/communication/jobs", json=data).status_code == 409
+    scheduled_inbox.apply(throw=True)
+    assert scheduled_inbox.apply(throw=True).get() == 0
+    assert read(c, "communication/history", q=ref)["rows"][0]["status"] == "sent"

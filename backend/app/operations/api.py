@@ -14,6 +14,7 @@ from . import hostel
 from . import library
 from . import inventory
 from . import gatepass
+from . import communication
 from .core import access, insert, options, registry, schema
 from .reports import render
 
@@ -27,6 +28,7 @@ school_scope = Depends(school)
 router = APIRouter()
 router.include_router(gatepass.router)
 services = {
+    "communication": communication,
     "gatepass": gatepass,
     "inventory": inventory,
     "library": library,

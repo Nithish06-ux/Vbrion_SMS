@@ -54,6 +54,11 @@ const groups: any = {
   "Other modules": Grid2X2,
 };
 export const replaced: any = {
+  transport: "transport_vehicles",
+  hostel: "hostel_buildings",
+  library: "library_books",
+  inventory: "inventory_items",
+  gatepass: "gatepass_visitors",
   fees: "finance_invoices",
   hr_payroll: "hr_attendance",
   tenant_settings: "settings",
