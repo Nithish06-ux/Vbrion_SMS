@@ -145,3 +145,59 @@ def test_library():
     act(c, "library/loans", loan, "renew")
     act(c, "library/loans", loan, "return")
     act(c, "library/loans", loan, "return", 404)
+
+
+def test_inventory():
+    c, _ = login("admin")
+    ref = uuid4().hex[:8]
+    item = create(
+        c,
+        "inventory/items",
+        item_code=ref,
+        item_name=ref,
+        category="Books",
+        unit_of_measure="pcs",
+        reorder_level=2,
+        unit_price=10,
+        storage_location="Office",
+    )
+    supplier = create(
+        c,
+        "inventory/suppliers",
+        supplier_code=ref,
+        supplier_name=ref,
+        contact_person="QA",
+        phone="0000000000",
+    )
+    req = create(
+        c,
+        "inventory/requests",
+        request_number=ref,
+        item_id=item,
+        supplier_id=supplier,
+        quantity=4,
+        unit_price=10,
+    )
+    act(c, "inventory/requests", req, "approve", 403)
+    act(login("principal")[0], "inventory/requests", req, "approve")
+    data = dict(request=req, quantity="2", reference_note=ref)
+    create(c, "inventory/receipts", **data)
+    assert c.post("/api/v1/inventory/receipts", json=data).status_code == 409
+    assert (
+        c.post(
+            "/api/v1/inventory/movements",
+            json=dict(item_id=item, quantity="3", reference_note=ref),
+        ).status_code
+        == 409
+    )
+    create(c, "inventory/movements", item_id=item, quantity=1, reference_note=ref)
+    asset = create(
+        c,
+        "inventory/assets",
+        asset_code=ref,
+        asset_name=ref,
+        serial_number=ref,
+        employee_id=pick(c, "inventory/assets", "employee_id"),
+        purchase_cost=5,
+    )
+    act(c, "inventory/assets", asset, "return")
