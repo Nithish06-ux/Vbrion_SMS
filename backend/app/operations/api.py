@@ -9,6 +9,7 @@ from starlette.convertors import StringConvertor, register_url_convertor
 from app.academic.repository import School, check, school
 
 from . import overview, finance, gateway, hr, payroll
+from . import transport
 from .core import access, insert, options, registry, schema
 from .reports import render
 
@@ -20,7 +21,13 @@ class Area(StringConvertor):
 register_url_convertor("operations", Area())
 school_scope = Depends(school)
 router = APIRouter()
-services = {"operations": overview, "finance": finance, "hr": hr, "payroll": payroll}
+services = {
+    "transport": transport,
+    "operations": overview,
+    "finance": finance,
+    "hr": hr,
+    "payroll": payroll,
+}
 
 
 class Listing(BaseModel):
